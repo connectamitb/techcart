@@ -1,0 +1,222 @@
+[
+  {
+    "productId": "prod-001",
+    "name": "Sony WH-1000XM5 Wireless Headphones",
+    "category": "headphones",
+    "price": 299.99,
+    "stock": 45,
+    "description": "Industry-leading noise canceling with Auto NC Optimizer. Up to 30-hour battery life with quick charging. Crystal clear hands-free calling with Multipoint connection.",
+    "imageUrl": "/images/prod-001.jpg",
+    "featured": true,
+    "createdAt": "2024-01-15T10:00:00Z"
+  },
+  {
+    "productId": "prod-002",
+    "name": "Apple AirPods Pro (2nd Gen)",
+    "category": "headphones",
+    "price": 249.00,
+    "stock": 62,
+    "description": "Active Noise Cancellation and Transparency mode. Adaptive Audio seamlessly blends Transparency mode and ANC. H2 chip for up to 2x more noise cancellation.",
+    "imageUrl": "/images/prod-002.jpg",
+    "featured": true,
+    "createdAt": "2024-01-15T10:05:00Z"
+  },
+  {
+    "productId": "prod-003",
+    "name": "Bose QuietComfort 45 Headphones",
+    "category": "headphones",
+    "price": 199.00,
+    "stock": 38,
+    "description": "World-class noise cancellation with TriPort acoustic architecture. 24-hour battery with 15-minute quick charge. Soft, cushioned ear cups for all-day comfort.",
+    "imageUrl": "/images/prod-003.jpg",
+    "featured": false,
+    "createdAt": "2024-01-16T09:00:00Z"
+  },
+  {
+    "productId": "prod-004",
+    "name": "Keychron Q1 Pro Mechanical Keyboard",
+    "category": "keyboards",
+    "price": 199.99,
+    "stock": 28,
+    "description": "75% wireless QMK/VIA compatible keyboard with hot-swappable Gateron G Pro switches. CNC machined aluminum body with south-facing RGB backlight.",
+    "imageUrl": "/images/prod-004.jpg",
+    "featured": true,
+    "createdAt": "2024-01-17T11:00:00Z"
+  },
+  {
+    "productId": "prod-005",
+    "name": "Logitech MX Keys S Keyboard",
+    "category": "keyboards",
+    "price": 109.99,
+    "stock": 55,
+    "description": "Smart Illumination adapts to environment lighting. Comfortable, quiet typing with perfect-stroke keys. Multi-OS compatible with Easy-Switch for 3 devices.",
+    "imageUrl": "/images/prod-005.jpg",
+    "featured": false,
+    "createdAt": "2024-01-17T11:30:00Z"
+  },
+  {
+    "productId": "prod-006",
+    "name": "Logitech MX Master 3S Mouse",
+    "category": "mice",
+    "price": 99.99,
+    "stock": 72,
+    "description": "8K DPI sensor works on any surface including glass. MagSpeed Electromagnetic scrolling, near silent clicks. Ergonomic shape for right-handed users.",
+    "imageUrl": "/images/prod-006.jpg",
+    "featured": true,
+    "createdAt": "2024-01-18T09:00:00Z"
+  },
+  {
+    "productId": "prod-007",
+    "name": "Razer DeathAdder V3 Pro",
+    "category": "mice",
+    "price": 149.99,
+    "stock": 41,
+    "description": "Focus Pro 30K optical sensor with up to 30,000 DPI. Ultra-lightweight 63g design. HyperSpeed wireless technology with up to 90-hour battery.",
+    "imageUrl": "/images/prod-007.jpg",
+    "featured": false,
+    "createdAt": "2024-01-18T10:00:00Z"
+  },
+  {
+    "productId": "prod-008",
+    "name": "LG 27GP850-B 27\" QHD Monitor",
+    "category": "monitors",
+    "price": 349.99,
+    "stock": 19,
+    "description": "27-inch QHD (2560x1440) Nano IPS display with 165Hz refresh rate. 1ms response time (GtG). NVIDIA G-SYNC Compatible and AMD FreeSync Premium.",
+    "imageUrl": "/images/prod-008.jpg",
+    "featured": true,
+    "createdAt": "2024-01-19T08:00:00Z"
+  },
+  {
+    "productId": "prod-009",
+    "name": "Samsung 32\" 4K Curved Monitor",
+    "category": "monitors",
+    "price": 499.99,
+    "stock": 12,
+    "description": "32-inch 4K UHD 1000R curved display. Quantum Dot technology for rich, realistic colors. AMD FreeSync Premium Pro with 144Hz refresh rate.",
+    "imageUrl": "/images/prod-009.jpg",
+    "featured": false,
+    "createdAt": "2024-01-19T09:00:00Z"
+  },
+  {
+    "productId": "prod-010",
+    "name": "Logitech StreamCam Plus",
+    "category": "webcams",
+    "price": 169.99,
+    "stock": 33,
+    "description": "Full HD 1080p/60fps streaming webcam with AI-powered autofocus and auto-exposure. USB-C connectivity. Versatile mounting for monitor or tripod.",
+    "imageUrl": "/images/prod-010.jpg",
+    "featured": false,
+    "createdAt": "2024-01-20T10:00:00Z"
+  },
+  {
+    "productId": "prod-011",
+    "name": "Razer Kiyo Pro Ultra Webcam",
+    "category": "webcams",
+    "price": 299.99,
+    "stock": 21,
+    "description": "4K/30fps and 1080p/60fps with Sony STARVIS 2 sensor for exceptional low-light performance. AI-powered autofocus. Works in dim rooms without a ring light.",
+    "imageUrl": "/images/prod-011.jpg",
+    "featured": true,
+    "createdAt": "2024-01-20T11:00:00Z"
+  },
+  {
+    "productId": "prod-012",
+    "name": "Sonos Era 300 Smart Speaker",
+    "category": "speakers",
+    "price": 449.00,
+    "stock": 25,
+    "description": "Spatial audio speaker with Dolby Atmos support. Six drivers including two tweeters for immersive sound. Voice control with Amazon Alexa built-in.",
+    "imageUrl": "/images/prod-012.jpg",
+    "featured": true,
+    "createdAt": "2024-01-21T09:00:00Z"
+  },
+  {
+    "productId": "prod-013",
+    "name": "Amazon Echo Studio",
+    "category": "speakers",
+    "price": 199.99,
+    "stock": 48,
+    "description": "High-fidelity smart speaker with Dolby Atmos and Sony 360 Reality Audio. 3D audio adapts to room acoustics. Built-in Zigbee smart home hub.",
+    "imageUrl": "/images/prod-013.jpg",
+    "featured": false,
+    "createdAt": "2024-01-21T10:00:00Z"
+  },
+  {
+    "productId": "prod-014",
+    "name": "Anker 737 GaNPrime 120W Charger",
+    "category": "chargers",
+    "price": 85.99,
+    "stock": 89,
+    "description": "3-port 120W GaN charger (2x USB-C, 1x USB-A). Smart power distribution charges laptop + phone + earbuds simultaneously. Compact desktop design.",
+    "imageUrl": "/images/prod-014.jpg",
+    "featured": false,
+    "createdAt": "2024-01-22T08:00:00Z"
+  },
+  {
+    "productId": "prod-015",
+    "name": "Apple MagSafe 3-in-1 Charging Station",
+    "category": "chargers",
+    "price": 149.00,
+    "stock": 37,
+    "description": "Simultaneously charge iPhone, Apple Watch, and AirPods. MagSafe delivers up to 15W fast charging. Compact foldable design for travel.",
+    "imageUrl": "/images/prod-015.jpg",
+    "featured": true,
+    "createdAt": "2024-01-22T09:00:00Z"
+  },
+  {
+    "productId": "prod-016",
+    "name": "Philips Hue Gradient Lightstrip 2m",
+    "category": "accessories",
+    "price": 119.99,
+    "stock": 54,
+    "description": "Multi-color gradient lighting for immersive TV and gaming ambiance. Works with Philips Hue Bridge for full app control. Sync with media content.",
+    "imageUrl": "/images/prod-016.jpg",
+    "featured": false,
+    "createdAt": "2024-01-23T10:00:00Z"
+  },
+  {
+    "productId": "prod-017",
+    "name": "Elgato Stream Deck MK.2",
+    "category": "accessories",
+    "price": 149.99,
+    "stock": 43,
+    "description": "15 customizable LCD keys for instant access to tools, websites, and actions. Plugin ecosystem for OBS, Zoom, Spotify and more. Works with Mac and PC.",
+    "imageUrl": "/images/prod-017.jpg",
+    "featured": true,
+    "createdAt": "2024-01-23T11:00:00Z"
+  },
+  {
+    "productId": "prod-018",
+    "name": "SteelSeries Arctis Nova Pro Headset",
+    "category": "headphones",
+    "price": 349.99,
+    "stock": 22,
+    "description": "Hi-Res certified audio with Infinity Power System (swap batteries, never stop gaming). Active Noise Cancellation. Multiplatform compatible.",
+    "imageUrl": "/images/prod-018.jpg",
+    "featured": false,
+    "createdAt": "2024-01-24T09:00:00Z"
+  },
+  {
+    "productId": "prod-019",
+    "name": "Corsair K100 RGB Optical Keyboard",
+    "category": "keyboards",
+    "price": 229.99,
+    "stock": 31,
+    "description": "Corsair OPX optical-mechanical switches with 1mm actuation. iCUE Control Wheel for multimedia. Per-key RGB with 44-zone LightEdge. USB passthrough.",
+    "imageUrl": "/images/prod-019.jpg",
+    "featured": false,
+    "createdAt": "2024-01-24T10:00:00Z"
+  },
+  {
+    "productId": "prod-020",
+    "name": "Twelve South HiRise Pro Desk Stand",
+    "category": "accessories",
+    "price": 79.99,
+    "stock": 66,
+    "description": "Adjustable aluminum laptop and monitor stand with built-in USB hub (USB-A, USB-C, SD card). Elevates screen to ergonomic eye level. Cable management built-in.",
+    "imageUrl": "/images/prod-020.jpg",
+    "featured": false,
+    "createdAt": "2024-01-25T10:00:00Z"
+  }
+]

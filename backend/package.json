@@ -1,0 +1,26 @@
+{
+  "name": "techcart-backend",
+  "version": "1.0.0",
+  "description": "TechCart serverless backend — AWS Lambda + DynamoDB",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "lint": "eslint src --ext .ts",
+    "seed": "ts-node seed/seed.ts",
+    "local": "sam local start-api --env-vars env.local.json"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.540.0",
+    "@aws-sdk/lib-dynamodb": "^3.540.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.136",
+    "@types/node": "^20.11.0",
+    "@types/uuid": "^9.0.7",
+    "esbuild": "^0.20.1",
+    "typescript": "^5.3.3",
+    "ts-node": "^10.9.2"
+  }
+}

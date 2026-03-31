@@ -1,0 +1,515 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: TechCart - Serverless e-commerce backend for JMeter performance testing demos
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        PRODUCTS_TABLE: !Ref ProductsTable
+        CART_TABLE: !Ref CartTable
+        ORDERS_TABLE: !Ref OrdersTable
+        LOG_LEVEL: INFO
+    Tracing: Active
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,DELETE,OPTIONS'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+      AllowOrigin: "'*'"
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: API Gateway stage name
+
+Resources:
+
+  # ─────────────────────────────────────────────
+  # DynamoDB Tables
+  # ─────────────────────────────────────────────
+
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: TechCart-Products
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: productId
+          AttributeType: S
+        - AttributeName: category
+          AttributeType: S
+      KeySchema:
+        - AttributeName: productId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: CategoryIndex
+          KeySchema:
+            - AttributeName: category
+              KeyType: HASH
+            - AttributeName: productId
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+      Tags:
+        - Key: Project
+          Value: TechCart
+
+  CartTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: TechCart-Cart
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: productId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: productId
+          KeyType: RANGE
+      TTLSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: TechCart
+
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: TechCart-Orders
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: UserOrdersIndex
+          KeySchema:
+            - AttributeName: userId
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      Tags:
+        - Key: Project
+          Value: TechCart
+
+  # ─────────────────────────────────────────────
+  # IAM Role shared across all Lambda functions
+  # ─────────────────────────────────────────────
+
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: TechCart-LambdaRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+      Policies:
+        - PolicyName: DynamoDBAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                Resource:
+                  - !GetAtt ProductsTable.Arn
+                  - !Sub "${ProductsTable.Arn}/index/*"
+                  - !GetAtt CartTable.Arn
+                  - !Sub "${CartTable.Arn}/index/*"
+                  - !GetAtt OrdersTable.Arn
+                  - !Sub "${OrdersTable.Arn}/index/*"
+
+  # ─────────────────────────────────────────────
+  # API Gateway
+  # ─────────────────────────────────────────────
+
+  TechCartApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: TechCart-API
+      StageName: !Ref StageName
+      Description: TechCart REST API for e-commerce backend
+      TracingEnabled: true
+      MethodSettings:
+        - ResourcePath: /*
+          HttpMethod: '*'
+          MetricsEnabled: true
+          DataTraceEnabled: false
+          LoggingLevel: INFO
+      AccessLogSetting:
+        DestinationArn: !GetAtt ApiGatewayLogGroup.Arn
+        Format: '{"requestId":"$context.requestId","ip":"$context.identity.sourceIp","requestTime":"$context.requestTime","httpMethod":"$context.httpMethod","routeKey":"$context.routeKey","status":"$context.status","protocol":"$context.protocol","responseLength":"$context.responseLength","integrationLatency":"$context.integrationLatency","responseLatency":"$context.responseLatency"}'
+      Tags:
+        Project: TechCart
+
+  ApiGatewayLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/apigateway/TechCart
+      RetentionInDays: 14
+
+  # ─────────────────────────────────────────────
+  # Lambda Functions — Products
+  # ─────────────────────────────────────────────
+
+  GetProductsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-GetProducts
+      Handler: dist/handlers/products/getProducts.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: List all products with optional category filter
+      Events:
+        GetProducts:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /products
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/products/getProducts.ts
+
+  GetProductByIdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-GetProductById
+      Handler: dist/handlers/products/getProductById.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: Get a single product by ID
+      Events:
+        GetProductById:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /products/{productId}
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/products/getProductById.ts
+
+  SearchProductsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-SearchProducts
+      Handler: dist/handlers/products/searchProducts.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: Search and filter products by query, category, price range
+      Events:
+        SearchProducts:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /search
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/products/searchProducts.ts
+
+  # ─────────────────────────────────────────────
+  # Lambda Functions — Cart
+  # ─────────────────────────────────────────────
+
+  GetCartFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-GetCart
+      Handler: dist/handlers/cart/getCart.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: Get user cart with enriched product details
+      Events:
+        GetCart:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /cart/{userId}
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/cart/getCart.ts
+
+  AddToCartFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-AddToCart
+      Handler: dist/handlers/cart/addToCart.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: Add or update item in cart
+      Events:
+        AddToCart:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /cart/{userId}/items
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/cart/addToCart.ts
+
+  # ─────────────────────────────────────────────
+  # Lambda Functions — Orders
+  # ─────────────────────────────────────────────
+
+  CreateOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-CreateOrder
+      Handler: dist/handlers/orders/createOrder.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: Place an order from cart contents
+      Events:
+        CreateOrder:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /orders
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/orders/createOrder.ts
+
+  GetOrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: TechCart-GetOrders
+      Handler: dist/handlers/orders/getOrders.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Description: Get order history for a user
+      Events:
+        GetOrders:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TechCartApi
+            Path: /orders/{userId}
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        EntryPoints:
+          - src/handlers/orders/getOrders.ts
+
+  # ─────────────────────────────────────────────
+  # CloudWatch Log Groups for each Lambda
+  # ─────────────────────────────────────────────
+
+  GetProductsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-GetProducts
+      RetentionInDays: 14
+
+  GetProductByIdLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-GetProductById
+      RetentionInDays: 14
+
+  SearchProductsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-SearchProducts
+      RetentionInDays: 14
+
+  GetCartLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-GetCart
+      RetentionInDays: 14
+
+  AddToCartLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-AddToCart
+      RetentionInDays: 14
+
+  CreateOrderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-CreateOrder
+      RetentionInDays: 14
+
+  GetOrdersLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/TechCart-GetOrders
+      RetentionInDays: 14
+
+  # ─────────────────────────────────────────────
+  # S3 + CloudFront for React Frontend
+  # ─────────────────────────────────────────────
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "techcart-ui-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: TechCart
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${FrontendBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
+
+  CloudFrontOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: TechCart-OAC
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  CloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: TechCart React SPA
+        Enabled: true
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt CloudFrontOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6  # CachingOptimized
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 10
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 10
+        HttpVersion: http2
+      Tags:
+        - Key: Project
+          Value: TechCart
+
+# ─────────────────────────────────────────────
+# Outputs
+# ─────────────────────────────────────────────
+
+Outputs:
+  ApiBaseUrl:
+    Description: API Gateway base URL — use this as VITE_API_BASE_URL
+    Value: !Sub "https://${TechCartApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+    Export:
+      Name: TechCart-ApiBaseUrl
+
+  CloudFrontUrl:
+    Description: CloudFront URL for the React frontend
+    Value: !Sub "https://${CloudFrontDistribution.DomainName}"
+    Export:
+      Name: TechCart-CloudFrontUrl
+
+  FrontendBucketName:
+    Description: S3 bucket name — use for aws s3 sync
+    Value: !Ref FrontendBucket
+    Export:
+      Name: TechCart-FrontendBucket
+
+  CloudFrontDistributionId:
+    Description: CloudFront distribution ID — use for cache invalidation
+    Value: !Ref CloudFrontDistribution
+    Export:
+      Name: TechCart-CloudFrontDistributionId
+
+  ProductsTableName:
+    Value: !Ref ProductsTable
+    Export:
+      Name: TechCart-ProductsTable
+
+  CartTableName:
+    Value: !Ref CartTable
+    Export:
+      Name: TechCart-CartTable
+
+  OrdersTableName:
+    Value: !Ref OrdersTable
+    Export:
+      Name: TechCart-OrdersTable
